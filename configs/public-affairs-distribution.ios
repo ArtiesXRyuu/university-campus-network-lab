@@ -1,8 +1,9 @@
 ! D-BUS / Catalyst 3650-24PS. Forum A and B.
 ! Role ACLs are defined before binding to SVIs. Verify relay and TCP established support.
-! Apply at the privileged EXEC prompt. Replace the SSH secret placeholder first.
-! Verify interface names, VTY range and RSA syntax on your Packet Tracer version.
-! If RSA generation is interactive, enter the modulus when prompted.
+! Apply at the privileged EXEC prompt. Use this SSH password only in the private lab.
+! Verify interface names and the VTY range on your Packet Tracer version.
+! Pause at the Packet Tracer RSA modulus prompt and enter 2048 bits when supported.
+! Use 1024 bits only as a compatibility fallback for this educational lab.
 configure terminal
 hostname D-BUS
 ip routing
@@ -286,8 +287,8 @@ ip access-list standard IT-VTY
  permit host 10.60.1.12
 exit
 ip domain-name northmere.test
-username lab-netadmin privilege 15 secret REPLACE_WITH_UNIQUE_LAB_SECRET
-crypto key generate rsa modulus 2048
+username lab-netadmin privilege 15 secret labnetadmin
+crypto key generate rsa
 ip ssh version 2
 line vty 0 15
  login local

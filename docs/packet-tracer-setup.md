@@ -1,6 +1,19 @@
-# Packet Tracer GUI setup
+# Packet Tracer setup
 
 Use the wiring and device models from the [topology](topology.md#device-and-port-schedule) and apply the IOS files in the [build order](../README.md#build-on-windows). Work in **Realtime**. Menu labels below use the English Windows interface and can vary by Packet Tracer version. Use the device's **Config → Settings → Display Name** field to label it before entering addresses.
+
+## IOS SSH setup
+
+- Laboratory SSH username `lab-netadmin`
+- Laboratory SSH password `labnetadmin`
+
+These credentials are strictly for this isolated, private educational simulation. The password is intentionally weak. Never reuse these credentials in production.
+
+1. On an SSH-managed device, open **CLI** and start at the privileged EXEC prompt (`#`). Apply the IOS file up to `crypto key generate rsa`, stopping before that line. The preceding commands set the hostname, `ip domain-name`, and local SSH account.
+2. From global configuration mode (`(config)#`), enter `crypto key generate rsa` by itself. At the Packet Tracer modulus prompt, enter `2048` if supported. If the device or Packet Tracer version rejects 2048-bit keys, enter `1024` as an educational compatibility fallback only and record the size used. Rerun the command if the modulus prompt closed. Wait for successful key generation and for the `(config)#` prompt to return before continuing.
+3. Apply the rest of the file starting with `ip ssh version 2`. Back at the privileged EXEC prompt, run `show ip ssh` and confirm SSH is enabled at version 2.0. Run `show crypto key mypubkey rsa`, if supported, to check that an RSA key pair exists. Complete the allowed and denied SSH login checks below before saving the configuration.
+
+For an existing build, update the `username lab-netadmin privilege 15 secret labnetadmin` line from the device console. Keep working SSH RSA keys and run the key generation step only if the device needs a key pair. Run the same SSH verification checks.
 
 ## Static endpoints
 
@@ -108,7 +121,7 @@ A /22 pool starts at .50 and spans multiple third octets. If the simulator rejec
 
 - In each block, attach the four PC-PT clients to **Fa0/1–4** in this order: academic, student, administrative and security. On each client choose **Desktop → IP Configuration → DHCP** for **FastEthernet0**. Compare the resulting address, mask, gateway and DNS to that block's pool.
 - On an allowed PC, use **Desktop → Web Browser** and open the relevant campus URL, for example `http://learn.northmere.test` from a student PC. Repeat the [allowed and denied checks](test-plan.md#campus-build-checks). On CCTV use its browser to open `http://10.10.16.10`. Use application IPs for deny tests so DNS failure does not mask a missing ACL.
-- On IT-01/02 use **Desktop → Command Prompt** and run `ssh -l lab-netadmin 10.10.17.2` with the device's replacement lab secret. For the negative management test, temporarily replace IT-02 on REC-SW Fa0/2 with a PC configured for `10.60.1.13/24`, gateway `10.60.1.1`. Restore IT-02 afterward. This test uses the existing VLAN 601 port.
+- On both IT-01 and IT-02, open **Desktop → Command Prompt**, run `ssh -l lab-netadmin 10.10.17.2`, and enter `labnetadmin` when prompted. Confirm you reach the IOS prompt, then repeat against the management address of each SSH-enabled device in the build. For the negative management test, temporarily replace IT-02 on REC-SW Fa0/2 with a PC configured for `10.60.1.13/24`, gateway `10.60.1.1`. Confirm SSH to the same target fails, then restore IT-02. This test uses the existing VLAN 601 port.
 - On a guest laptop open `http://public.example.test` and perform the guest tests in the test plan. A second guest laptop can use another block's AP to exercise concurrent PAT mappings.
 
 ## Wireless

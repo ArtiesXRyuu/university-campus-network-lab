@@ -4,7 +4,7 @@ Northmere Public University is a fictional medium-to-large university. Its five 
 
 - [Topology, device models and cabling](docs/topology.md)
 - [IPv4 addressing and access policy](docs/addressing-and-access.md)
-- [Packet Tracer GUI setup for services, clients and wireless](docs/packet-tracer-setup.md)
+- [Packet Tracer setup for SSH, services, clients and wireless](docs/packet-tracer-setup.md)
 - [Rollout from the initial lab and templates for future expansion](docs/expansion-templates.md)
 - [Acceptance tests and expected results](docs/test-plan.md)
 
@@ -38,7 +38,7 @@ Northmere Public University is a fictional medium-to-large university. Its five 
 ## Build on Windows
 
 1. Install Cisco Packet Tracer for Windows from Cisco Networking Academy and create a blank project. For a staged build, place and label the ten **Initial** devices first. Use the topology schedule to wire the routed copper inter-core link on **Gi1/0/1 at both ends**. For faculty uplinks, verify the fiber module and actual IOS port names on one link. Use the [faculty copper substitution](docs/topology.md#faculty-copper-substitution) if needed and adjust the interface and OSPF references together.
-2. Apply the IOS files in this order from each device's privileged EXEC prompt (`#`): cores, ISP and EDGE, faculty distribution, then REC-SW and block access. Configure H1/H2 before D-BUS when using fiber. The full-campus files can also be used for the initial stage. The uncabled interfaces on CORE1/CORE2 and D-SCI do not carry traffic. Replace `REPLACE_WITH_UNIQUE_LAB_SECRET` with a lab-only secret for each managed device. Apply the files to fresh devices. Pause if IOS rejects a command, check the available syntax with `?`, and confirm the resulting running configuration before proceeding.
+2. Apply the IOS files in this order from each device's privileged EXEC prompt (`#`): cores, ISP and EDGE, faculty distribution, then REC-SW and block access. Configure H1/H2 before D-BUS when using fiber. The full-campus files can also be used for the initial stage. The uncabled interfaces on CORE1/CORE2 and D-SCI do not carry traffic. Apply the full files to fresh devices and follow the [interactive SSH setup](docs/packet-tracer-setup.md#ios-ssh-setup) when you reach RSA key generation. Pause if IOS rejects a command, check the available syntax with `?`, and confirm the resulting running configuration before proceeding.
 3. Check both directions of the core link with `ping 10.254.0.42` from CORE1 and `ping 10.254.0.41` from CORE2. Check the routed ports, trunks, and OSPF neighbors and routes as additional devices come up. CORE1 is the sole gateway for the rectorate VLANs.
 4. Add the Server-PT hosts, IT workstations, and cameras. Follow the [GUI guide](docs/packet-tracer-setup.md) to enter static addresses, DNS records and web services. Add five DHCP pools and three APs per connected block, for **50 pools and 30 APs** in the full build. Follow the [rollout checklist](docs/expansion-templates.md#extend-an-existing-initial-lab) if expanding an existing project.
 5. Run the [acceptance tests](docs/test-plan.md), including primary uplink failure in each faculty for the full build. Record any simulator substitutions and observed results. After verification, run `copy running-config startup-config` on the IOS devices and save the project locally as a `.pkt`.
