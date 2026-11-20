@@ -1,0 +1,175 @@
+! D-SCI / Catalyst 3650-24PS. Observatory A.
+! Role ACLs are defined before binding to SVIs. Verify relay and TCP established support.
+! Apply at the privileged EXEC prompt. Replace the SSH secret placeholder first.
+! Verify interface names, VTY range and RSA syntax on your Packet Tracer version.
+! If RSA generation is interactive, enter the modulus when prompted.
+configure terminal
+hostname D-SCI
+ip routing
+vlan 999
+ name UNUSED-NATIVE
+exit
+!
+! ----- Observatory A -----
+vlan 201
+ name SCI-A-ACADEMIC
+exit
+vlan 202
+ name SCI-A-STUDENT
+exit
+vlan 203
+ name SCI-A-ADMIN
+exit
+vlan 204
+ name SCI-A-SECURITY
+exit
+vlan 205
+ name SCI-A-GUEST
+exit
+vlan 206
+ name SCI-A-CAMERAS
+exit
+vlan 207
+ name SCI-A-NET-MGMT
+exit
+interface GigabitEthernet1/0/1
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 201-207,999
+ no shutdown
+exit
+!
+ip access-list extended V201-IN
+ permit udp any eq 68 host 255.255.255.255 eq 67
+ permit udp 10.20.0.0 0.0.0.255 eq 68 host 10.60.10.10 eq 67
+ permit udp 10.20.0.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.20.0.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.20.0.0 0.0.0.255 host 10.60.20.10 eq 80
+ permit tcp 10.20.0.0 0.0.0.255 host 10.60.20.10 eq 443
+ permit tcp 10.20.0.0 0.0.0.255 host 10.60.20.20 eq 80
+ permit tcp 10.20.0.0 0.0.0.255 host 10.60.20.20 eq 443
+ deny ip any any
+exit
+ip access-list extended V202-IN
+ permit udp any eq 68 host 255.255.255.255 eq 67
+ permit udp 10.20.4.0 0.0.3.255 eq 68 host 10.60.10.10 eq 67
+ permit udp 10.20.4.0 0.0.3.255 host 10.60.10.20 eq 53
+ permit tcp 10.20.4.0 0.0.3.255 host 10.60.10.20 eq 53
+ permit tcp 10.20.4.0 0.0.3.255 host 10.60.20.10 eq 80
+ permit tcp 10.20.4.0 0.0.3.255 host 10.60.20.10 eq 443
+ deny ip any any
+exit
+ip access-list extended V203-IN
+ permit udp any eq 68 host 255.255.255.255 eq 67
+ permit udp 10.20.8.0 0.0.0.255 eq 68 host 10.60.10.10 eq 67
+ permit udp 10.20.8.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.20.8.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.20.8.0 0.0.0.255 host 10.60.20.30 eq 80
+ permit tcp 10.20.8.0 0.0.0.255 host 10.60.20.30 eq 443
+ deny ip any any
+exit
+ip access-list extended V204-IN
+ permit udp any eq 68 host 255.255.255.255 eq 67
+ permit udp 10.20.9.0 0.0.0.255 eq 68 host 10.60.10.10 eq 67
+ permit udp 10.20.9.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.20.9.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.20.9.0 0.0.0.255 host 10.60.20.40 eq 80
+ permit tcp 10.20.9.0 0.0.0.255 host 10.60.20.40 eq 443
+ deny ip any any
+exit
+ip access-list extended V205-IN
+ permit udp any eq 68 host 255.255.255.255 eq 67
+ permit udp 10.20.12.0 0.0.3.255 eq 68 host 10.60.10.10 eq 67
+ permit udp 10.20.12.0 0.0.3.255 host 198.51.100.10 eq 53
+ permit tcp 10.20.12.0 0.0.3.255 host 198.51.100.10 eq 53
+ permit tcp 10.20.12.0 0.0.3.255 host 198.51.100.10 eq 80
+ permit tcp 10.20.12.0 0.0.3.255 host 198.51.100.10 eq 443
+ permit icmp 10.20.12.0 0.0.3.255 host 198.51.100.10 echo
+ deny ip any any
+exit
+ip access-list extended V206-IN
+ permit tcp 10.20.16.0 0.0.0.255 eq 80 host 10.60.20.40 established
+ deny ip any any
+exit
+!
+interface Vlan201
+ ip address 10.20.0.1 255.255.255.0
+ ip helper-address 10.60.10.10
+ ip access-group V201-IN in
+ no shutdown
+exit
+interface Vlan202
+ ip address 10.20.4.1 255.255.252.0
+ ip helper-address 10.60.10.10
+ ip access-group V202-IN in
+ no shutdown
+exit
+interface Vlan203
+ ip address 10.20.8.1 255.255.255.0
+ ip helper-address 10.60.10.10
+ ip access-group V203-IN in
+ no shutdown
+exit
+interface Vlan204
+ ip address 10.20.9.1 255.255.255.0
+ ip helper-address 10.60.10.10
+ ip access-group V204-IN in
+ no shutdown
+exit
+interface Vlan205
+ ip address 10.20.12.1 255.255.252.0
+ ip helper-address 10.60.10.10
+ ip access-group V205-IN in
+ no shutdown
+exit
+interface Vlan206
+ ip address 10.20.16.1 255.255.255.0
+ ip access-group V206-IN in
+ no shutdown
+exit
+interface Vlan207
+ ip address 10.20.17.1 255.255.255.0
+ no shutdown
+exit
+!
+! ----- Shared distribution routing and management -----
+interface GigabitEthernet1/1/1
+ no switchport
+ ip address 10.254.0.10 255.255.255.252
+ ip ospf cost 10
+ no shutdown
+exit
+interface GigabitEthernet1/1/2
+ no switchport
+ ip address 10.254.0.14 255.255.255.252
+ ip ospf cost 30
+ no shutdown
+exit
+interface Loopback0
+ ip address 10.254.255.12 255.255.255.255
+exit
+router ospf 10
+ router-id 10.254.255.12
+ passive-interface default
+ no passive-interface GigabitEthernet1/1/1
+ no passive-interface GigabitEthernet1/1/2
+ network 10.254.0.8 0.0.0.3 area 0
+ network 10.254.0.12 0.0.0.3 area 0
+ network 10.20.0.0 0.0.255.255 area 0
+ network 10.254.255.12 0.0.0.0 area 0
+exit
+!
+ip access-list standard IT-VTY
+ permit host 10.60.1.11
+ permit host 10.60.1.12
+exit
+ip domain-name northmere.test
+username lab-netadmin privilege 15 secret REPLACE_WITH_UNIQUE_LAB_SECRET
+crypto key generate rsa modulus 2048
+ip ssh version 2
+line vty 0 15
+ login local
+ transport input ssh
+ access-class IT-VTY in
+exit
+end

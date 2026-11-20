@@ -1,7 +1,7 @@
-! Packet Tracer draft. Start at the privileged EXEC prompt and apply sections per device.
-! Replace the lab secret before entering commands. Verify RSA modulus syntax and the VTY range.
-! If RSA generation is interactive on your release, enter the modulus when prompted.
-! 2960-24TT. Foundry A. This switch bridges only; the SVI is for management.
+! ENG-A / Catalyst 2960-24TT. Foundry A. Management-only SVI.
+! Apply at the privileged EXEC prompt. Replace the SSH secret placeholder first.
+! Verify interface names, VTY range and RSA syntax on your Packet Tracer version.
+! If RSA generation is interactive, enter the modulus when prompted.
 configure terminal
 hostname ENG-A
 vlan 101

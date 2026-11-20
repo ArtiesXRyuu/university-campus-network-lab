@@ -1,8 +1,8 @@
-! Packet Tracer draft. Start at the privileged EXEC prompt and apply sections per device.
-! Replace the lab secret before entering commands. Verify RSA modulus syntax and the VTY range.
-! If RSA generation is interactive on your release, enter the modulus when prompted.
-! 3650-24PS. Both Foundry blocks. Verify SVI ACLs, relay, OSPF and ACL established support.
-! Build ACLs before applying them to the SVIs. VLAN suffixes 1–5 use DHCP.
+! D-ENG / Catalyst 3650-24PS. Foundry A and B.
+! Role ACLs are defined before binding to SVIs. Verify relay and TCP established support.
+! Apply at the privileged EXEC prompt. Replace the SSH secret placeholder first.
+! Verify interface names, VTY range and RSA syntax on your Packet Tracer version.
+! If RSA generation is interactive, enter the modulus when prompted.
 configure terminal
 hostname D-ENG
 ip routing
