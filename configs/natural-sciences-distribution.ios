@@ -1,4 +1,4 @@
-! D-SCI / Catalyst 3650-24PS. Observatory A.
+! D-SCI / Catalyst 3650-24PS. Observatory A and B.
 ! Role ACLs are defined before binding to SVIs. Verify relay and TCP established support.
 ! Apply at the privileged EXEC prompt. Replace the SSH secret placeholder first.
 ! Verify interface names, VTY range and RSA syntax on your Packet Tracer version.
@@ -129,6 +129,128 @@ interface Vlan206
 exit
 interface Vlan207
  ip address 10.20.17.1 255.255.255.0
+ no shutdown
+exit
+!
+! ----- Observatory B -----
+vlan 221
+ name SCI-B-ACADEMIC
+exit
+vlan 222
+ name SCI-B-STUDENT
+exit
+vlan 223
+ name SCI-B-ADMIN
+exit
+vlan 224
+ name SCI-B-SECURITY
+exit
+vlan 225
+ name SCI-B-GUEST
+exit
+vlan 226
+ name SCI-B-CAMERAS
+exit
+vlan 227
+ name SCI-B-NET-MGMT
+exit
+interface GigabitEthernet1/0/2
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 221-227,999
+ no shutdown
+exit
+!
+ip access-list extended V221-IN
+ permit udp any eq 68 host 255.255.255.255 eq 67
+ permit udp 10.20.32.0 0.0.0.255 eq 68 host 10.60.10.10 eq 67
+ permit udp 10.20.32.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.20.32.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.20.32.0 0.0.0.255 host 10.60.20.10 eq 80
+ permit tcp 10.20.32.0 0.0.0.255 host 10.60.20.10 eq 443
+ permit tcp 10.20.32.0 0.0.0.255 host 10.60.20.20 eq 80
+ permit tcp 10.20.32.0 0.0.0.255 host 10.60.20.20 eq 443
+ deny ip any any
+exit
+ip access-list extended V222-IN
+ permit udp any eq 68 host 255.255.255.255 eq 67
+ permit udp 10.20.36.0 0.0.3.255 eq 68 host 10.60.10.10 eq 67
+ permit udp 10.20.36.0 0.0.3.255 host 10.60.10.20 eq 53
+ permit tcp 10.20.36.0 0.0.3.255 host 10.60.10.20 eq 53
+ permit tcp 10.20.36.0 0.0.3.255 host 10.60.20.10 eq 80
+ permit tcp 10.20.36.0 0.0.3.255 host 10.60.20.10 eq 443
+ deny ip any any
+exit
+ip access-list extended V223-IN
+ permit udp any eq 68 host 255.255.255.255 eq 67
+ permit udp 10.20.40.0 0.0.0.255 eq 68 host 10.60.10.10 eq 67
+ permit udp 10.20.40.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.20.40.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.20.40.0 0.0.0.255 host 10.60.20.30 eq 80
+ permit tcp 10.20.40.0 0.0.0.255 host 10.60.20.30 eq 443
+ deny ip any any
+exit
+ip access-list extended V224-IN
+ permit udp any eq 68 host 255.255.255.255 eq 67
+ permit udp 10.20.41.0 0.0.0.255 eq 68 host 10.60.10.10 eq 67
+ permit udp 10.20.41.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.20.41.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.20.41.0 0.0.0.255 host 10.60.20.40 eq 80
+ permit tcp 10.20.41.0 0.0.0.255 host 10.60.20.40 eq 443
+ deny ip any any
+exit
+ip access-list extended V225-IN
+ permit udp any eq 68 host 255.255.255.255 eq 67
+ permit udp 10.20.44.0 0.0.3.255 eq 68 host 10.60.10.10 eq 67
+ permit udp 10.20.44.0 0.0.3.255 host 198.51.100.10 eq 53
+ permit tcp 10.20.44.0 0.0.3.255 host 198.51.100.10 eq 53
+ permit tcp 10.20.44.0 0.0.3.255 host 198.51.100.10 eq 80
+ permit tcp 10.20.44.0 0.0.3.255 host 198.51.100.10 eq 443
+ permit icmp 10.20.44.0 0.0.3.255 host 198.51.100.10 echo
+ deny ip any any
+exit
+ip access-list extended V226-IN
+ permit tcp 10.20.48.0 0.0.0.255 eq 80 host 10.60.20.40 established
+ deny ip any any
+exit
+!
+interface Vlan221
+ ip address 10.20.32.1 255.255.255.0
+ ip helper-address 10.60.10.10
+ ip access-group V221-IN in
+ no shutdown
+exit
+interface Vlan222
+ ip address 10.20.36.1 255.255.252.0
+ ip helper-address 10.60.10.10
+ ip access-group V222-IN in
+ no shutdown
+exit
+interface Vlan223
+ ip address 10.20.40.1 255.255.255.0
+ ip helper-address 10.60.10.10
+ ip access-group V223-IN in
+ no shutdown
+exit
+interface Vlan224
+ ip address 10.20.41.1 255.255.255.0
+ ip helper-address 10.60.10.10
+ ip access-group V224-IN in
+ no shutdown
+exit
+interface Vlan225
+ ip address 10.20.44.1 255.255.252.0
+ ip helper-address 10.60.10.10
+ ip access-group V225-IN in
+ no shutdown
+exit
+interface Vlan226
+ ip address 10.20.48.1 255.255.255.0
+ ip access-group V226-IN in
+ no shutdown
+exit
+interface Vlan227
+ ip address 10.20.49.1 255.255.255.0
  no shutdown
 exit
 !

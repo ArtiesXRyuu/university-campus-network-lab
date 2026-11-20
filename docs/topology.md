@@ -102,17 +102,31 @@ One Server-PT camera surrogate per built block supports a deterministic HTTP tes
 | REC-SW Fa0/3–4 | DHCP, DNS FastEthernet0 | Access VLAN 610 |
 | REC-SW Fa0/5–8 | Learning, Teaching, Admin, CCTV FastEthernet0 respectively | Access VLAN 620 |
 
-Configure native VLAN 999 at both ends of every trunk. Keep it without hosts or an SVI. Use the copper substitution if fiber cannot be brought up in your Packet Tracer version. For the first build, use CORE1/CORE2 `Gi1/0/11` for Engineering and `Gi1/0/12` for Natural Sciences, and each distribution's `Gi1/0/23` and `Gi1/0/24` for CORE1 and CORE2 respectively. Move the routed interface stanza and update the OSPF `no passive-interface` reference at both ends. The /30 addresses, OSPF network statements, and costs stay the same. The documented CORE1–CORE2 copper connection stays on Gi1/0/1 at both ends. For a full copper-only simulation, extend the mapping to core ports `Gi1/0/13–15` for the remaining faculties and omit H1/H2. Direct copper between buildings is a simulator substitution for the specified fiber plant.
+Configure native VLAN 999 at both ends of every trunk. Keep it without hosts or an SVI. The [device map](../README.md#device-configurations) contains IOS files for all scheduled network devices. H1 and H2 each bridge their own local VLAN 901 between the two listed ports. They have no IP interface and use console management.
+
+### Faculty copper substitution
+
+Use the copper ports below if a faculty fiber link cannot be brought up. Keep the /30 addresses, OSPF costs, and network statements. Move the routed interface stanza and the OSPF non-passive interface reference to the substitute port at both ends. When converting an existing setup, shut down the old port and remove its IP before assigning that IP to the new port.
+
+| Distribution | CORE1 copper port | Distribution to CORE1 | CORE2 copper port | Distribution to CORE2 |
+|---|---|---|---|---|
+| D-ENG | Gi1/0/11 | Gi1/0/23 | Gi1/0/11 | Gi1/0/24 |
+| D-SCI | Gi1/0/12 | Gi1/0/23 | Gi1/0/12 | Gi1/0/24 |
+| D-MED | Gi1/0/13 | Gi1/0/23 | Gi1/0/13 | Gi1/0/24 |
+| D-HUM | Gi1/0/14 | Gi1/0/23 | Gi1/0/14 | Gi1/0/24 |
+| D-BUS | Gi1/0/15 | Gi1/0/23 | Gi1/0/15 | Gi1/0/24 |
+
+For D-BUS, each direct copper substitution bypasses its corresponding H1 or H2. Omit both handoffs for a fully copper-only build. Keep the dedicated CORE1–CORE2 copper link on Gi1/0/1 at both ends.
 
 ## Routing and failure boundaries
 
 Use OSPF process 10, area 0, with passive interfaces by default. Enable adjacency only on the routed campus links. Configure cost 10 in both directions on primary faculty paths, 30 on secondary paths, 5 on the core interconnect, and 10 on each edge-to-core link. Each multilayer core and distribution switch advertises its active routed SVIs and a /32 loopback in area 0. Assign 10.254.255.1–2 to the cores, .11–.15 to distribution switches in faculty order, and .254 to EDGE. The edge advertises its static default into OSPF when present. ISP runs no campus OSPF.
 
-Each faculty can reach the core through either uplink. A failed primary Engineering uplink should reconverge through CORE2 and then CORE1 for rectorate services. CORE1 is the sole gateway for the central VLANs, and each block, distribution switch and ISP edge router remains a single-device failure domain. The first build tests an uplink failure and uses one simulated edge and ISP. Production expansion would need a redundant rectorate access/gateway design, dual distribution switches where warranted, redundant edge devices and independent ISP circuits. Size fiber speed, access port counts and AP density from demand and a site survey. The 1 Gb/s Packet Tracer links represent the routing design.
+Each faculty can reach the core through either uplink. A failed primary Engineering uplink should reconverge through CORE2 and then CORE1 for rectorate services. CORE1 is the sole gateway for the central VLANs, and each block, distribution switch and ISP edge router remains a single-device failure domain. The full-campus test plan exercises each faculty's primary uplink independently. The campus uses one simulated edge and ISP. Production expansion would need a redundant rectorate access/gateway design, dual distribution switches where warranted, redundant edge devices and independent ISP circuits. Size fiber speed, access port counts and AP density from demand and a site survey. The 1 Gb/s Packet Tracer links represent the routing design.
 
 ## Configuration files
 
-The [README device map](../README.md#initial-device-configurations) lists the standalone IOS file for every network device in the first build. Use the [GUI setup](packet-tracer-setup.md) for the endpoints and [expansion templates](expansion-templates.md) for the remaining blocks and faculties. EDGE advertises its static default toward the campus and overloads only the three initial guest networks on its ISP-facing interface. The simulated ISP is console-managed and needs only its connected routes.
+The [README device map](../README.md#device-configurations) lists the standalone IOS file for every network device in the full campus. Use the [GUI setup](packet-tracer-setup.md) for the endpoints and [rollout checklist](expansion-templates.md) to extend an existing initial lab. EDGE advertises its static default toward the campus and overloads the ten guest networks on its ISP-facing interface. The simulated ISP is console-managed and needs only its connected routes.
 
 ## Packet Tracer command checks
 

@@ -1,4 +1,4 @@
-! CORE1 / Catalyst 3650-24PS. Engineering and Natural Sciences faculty uplinks.
+! CORE1 / Catalyst 3650-24PS. Five faculty uplinks.
 ! Gi1/0/1 is the routed copper link to the other core.
 ! Apply at the privileged EXEC prompt. Replace the SSH secret placeholder first.
 ! Verify interface names, VTY range and RSA syntax on your Packet Tracer version.
@@ -19,6 +19,24 @@ exit
 interface GigabitEthernet1/1/2
  no switchport
  ip address 10.254.0.9 255.255.255.252
+ ip ospf cost 10
+ no shutdown
+exit
+interface GigabitEthernet1/1/3
+ no switchport
+ ip address 10.254.0.17 255.255.255.252
+ ip ospf cost 10
+ no shutdown
+exit
+interface GigabitEthernet1/1/4
+ no switchport
+ ip address 10.254.0.25 255.255.255.252
+ ip ospf cost 10
+ no shutdown
+exit
+interface GigabitEthernet1/0/4
+ no switchport
+ ip address 10.254.0.33 255.255.255.252
  ip ospf cost 10
  no shutdown
 exit
@@ -135,10 +153,16 @@ router ospf 10
  passive-interface default
  no passive-interface GigabitEthernet1/1/1
  no passive-interface GigabitEthernet1/1/2
+ no passive-interface GigabitEthernet1/1/3
+ no passive-interface GigabitEthernet1/1/4
+ no passive-interface GigabitEthernet1/0/4
  no passive-interface GigabitEthernet1/0/1
  no passive-interface GigabitEthernet1/0/2
  network 10.254.0.0 0.0.0.3 area 0
  network 10.254.0.8 0.0.0.3 area 0
+ network 10.254.0.16 0.0.0.3 area 0
+ network 10.254.0.24 0.0.0.3 area 0
+ network 10.254.0.32 0.0.0.3 area 0
  network 10.254.0.40 0.0.0.3 area 0
  network 10.254.0.44 0.0.0.3 area 0
  network 10.60.0.0 0.0.255.255 area 0
