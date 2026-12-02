@@ -1,0 +1,66 @@
+! EDGE / Cisco 2911. NAT/PAT for all ten guest VLANs only.
+! Apply at the privileged EXEC prompt. Use this SSH password only in the private lab.
+! Verify interface names and the VTY range on your Packet Tracer version.
+! Pause at the Packet Tracer RSA modulus prompt and enter 2048 bits when supported.
+! Use 1024 bits only as a compatibility fallback for this educational lab.
+configure terminal
+hostname EDGE
+interface GigabitEthernet0/0
+ ip address 10.254.0.46 255.255.255.252
+ ip nat inside
+ ip ospf cost 10
+ no shutdown
+exit
+interface GigabitEthernet0/1
+ ip address 10.254.0.50 255.255.255.252
+ ip nat inside
+ ip ospf cost 10
+ no shutdown
+exit
+interface GigabitEthernet0/2
+ ip address 192.0.2.2 255.255.255.252
+ ip nat outside
+ no shutdown
+exit
+interface Loopback0
+ ip address 10.254.255.254 255.255.255.255
+exit
+ip access-list standard NAT-GUESTS
+ permit 10.10.12.0 0.0.3.255
+ permit 10.10.44.0 0.0.3.255
+ permit 10.20.12.0 0.0.3.255
+ permit 10.20.44.0 0.0.3.255
+ permit 10.30.12.0 0.0.3.255
+ permit 10.30.44.0 0.0.3.255
+ permit 10.40.12.0 0.0.3.255
+ permit 10.40.44.0 0.0.3.255
+ permit 10.50.12.0 0.0.3.255
+ permit 10.50.44.0 0.0.3.255
+exit
+ip nat inside source list NAT-GUESTS interface GigabitEthernet0/2 overload
+ip route 0.0.0.0 0.0.0.0 192.0.2.1
+router ospf 10
+ router-id 10.254.255.254
+ passive-interface default
+ no passive-interface GigabitEthernet0/0
+ no passive-interface GigabitEthernet0/1
+ network 10.254.0.44 0.0.0.3 area 0
+ network 10.254.0.48 0.0.0.3 area 0
+ network 10.254.255.254 0.0.0.0 area 0
+ default-information originate
+exit
+!
+ip access-list standard IT-VTY
+ permit host 10.60.1.11
+ permit host 10.60.1.12
+exit
+ip domain-name northmere.test
+username lab-netadmin privilege 15 secret labnetadmin
+crypto key generate rsa
+ip ssh version 2
+line vty 0 15
+ login local
+ transport input ssh
+ access-class IT-VTY in
+exit
+end

@@ -1,0 +1,298 @@
+! D-BUS / Catalyst 3650-24PS. Forum A and B.
+! Role ACLs are defined before binding to SVIs. Verify relay and TCP established support.
+! Apply at the privileged EXEC prompt. Use this SSH password only in the private lab.
+! Verify interface names and the VTY range on your Packet Tracer version.
+! Pause at the Packet Tracer RSA modulus prompt and enter 2048 bits when supported.
+! Use 1024 bits only as a compatibility fallback for this educational lab.
+configure terminal
+hostname D-BUS
+ip routing
+vlan 999
+ name UNUSED-NATIVE
+exit
+!
+! ----- Forum A -----
+vlan 501
+ name BUS-A-ACADEMIC
+exit
+vlan 502
+ name BUS-A-STUDENT
+exit
+vlan 503
+ name BUS-A-ADMIN
+exit
+vlan 504
+ name BUS-A-SECURITY
+exit
+vlan 505
+ name BUS-A-GUEST
+exit
+vlan 506
+ name BUS-A-CAMERAS
+exit
+vlan 507
+ name BUS-A-NET-MGMT
+exit
+interface GigabitEthernet1/0/1
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 501-507,999
+ no shutdown
+exit
+!
+ip access-list extended V501-IN
+ permit udp any eq 68 host 255.255.255.255 eq 67
+ permit udp 10.50.0.0 0.0.0.255 eq 68 host 10.60.10.10 eq 67
+ permit udp 10.50.0.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.50.0.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.50.0.0 0.0.0.255 host 10.60.20.10 eq 80
+ permit tcp 10.50.0.0 0.0.0.255 host 10.60.20.10 eq 443
+ permit tcp 10.50.0.0 0.0.0.255 host 10.60.20.20 eq 80
+ permit tcp 10.50.0.0 0.0.0.255 host 10.60.20.20 eq 443
+ deny ip any any
+exit
+ip access-list extended V502-IN
+ permit udp any eq 68 host 255.255.255.255 eq 67
+ permit udp 10.50.4.0 0.0.3.255 eq 68 host 10.60.10.10 eq 67
+ permit udp 10.50.4.0 0.0.3.255 host 10.60.10.20 eq 53
+ permit tcp 10.50.4.0 0.0.3.255 host 10.60.10.20 eq 53
+ permit tcp 10.50.4.0 0.0.3.255 host 10.60.20.10 eq 80
+ permit tcp 10.50.4.0 0.0.3.255 host 10.60.20.10 eq 443
+ deny ip any any
+exit
+ip access-list extended V503-IN
+ permit udp any eq 68 host 255.255.255.255 eq 67
+ permit udp 10.50.8.0 0.0.0.255 eq 68 host 10.60.10.10 eq 67
+ permit udp 10.50.8.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.50.8.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.50.8.0 0.0.0.255 host 10.60.20.30 eq 80
+ permit tcp 10.50.8.0 0.0.0.255 host 10.60.20.30 eq 443
+ deny ip any any
+exit
+ip access-list extended V504-IN
+ permit udp any eq 68 host 255.255.255.255 eq 67
+ permit udp 10.50.9.0 0.0.0.255 eq 68 host 10.60.10.10 eq 67
+ permit udp 10.50.9.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.50.9.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.50.9.0 0.0.0.255 host 10.60.20.40 eq 80
+ permit tcp 10.50.9.0 0.0.0.255 host 10.60.20.40 eq 443
+ deny ip any any
+exit
+ip access-list extended V505-IN
+ permit udp any eq 68 host 255.255.255.255 eq 67
+ permit udp 10.50.12.0 0.0.3.255 eq 68 host 10.60.10.10 eq 67
+ permit udp 10.50.12.0 0.0.3.255 host 198.51.100.10 eq 53
+ permit tcp 10.50.12.0 0.0.3.255 host 198.51.100.10 eq 53
+ permit tcp 10.50.12.0 0.0.3.255 host 198.51.100.10 eq 80
+ permit tcp 10.50.12.0 0.0.3.255 host 198.51.100.10 eq 443
+ permit icmp 10.50.12.0 0.0.3.255 host 198.51.100.10 echo
+ deny ip any any
+exit
+ip access-list extended V506-IN
+ permit tcp 10.50.16.0 0.0.0.255 eq 80 host 10.60.20.40 established
+ deny ip any any
+exit
+!
+interface Vlan501
+ ip address 10.50.0.1 255.255.255.0
+ ip helper-address 10.60.10.10
+ ip access-group V501-IN in
+ no shutdown
+exit
+interface Vlan502
+ ip address 10.50.4.1 255.255.252.0
+ ip helper-address 10.60.10.10
+ ip access-group V502-IN in
+ no shutdown
+exit
+interface Vlan503
+ ip address 10.50.8.1 255.255.255.0
+ ip helper-address 10.60.10.10
+ ip access-group V503-IN in
+ no shutdown
+exit
+interface Vlan504
+ ip address 10.50.9.1 255.255.255.0
+ ip helper-address 10.60.10.10
+ ip access-group V504-IN in
+ no shutdown
+exit
+interface Vlan505
+ ip address 10.50.12.1 255.255.252.0
+ ip helper-address 10.60.10.10
+ ip access-group V505-IN in
+ no shutdown
+exit
+interface Vlan506
+ ip address 10.50.16.1 255.255.255.0
+ ip access-group V506-IN in
+ no shutdown
+exit
+interface Vlan507
+ ip address 10.50.17.1 255.255.255.0
+ no shutdown
+exit
+!
+! ----- Forum B -----
+vlan 521
+ name BUS-B-ACADEMIC
+exit
+vlan 522
+ name BUS-B-STUDENT
+exit
+vlan 523
+ name BUS-B-ADMIN
+exit
+vlan 524
+ name BUS-B-SECURITY
+exit
+vlan 525
+ name BUS-B-GUEST
+exit
+vlan 526
+ name BUS-B-CAMERAS
+exit
+vlan 527
+ name BUS-B-NET-MGMT
+exit
+interface GigabitEthernet1/0/2
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 521-527,999
+ no shutdown
+exit
+!
+ip access-list extended V521-IN
+ permit udp any eq 68 host 255.255.255.255 eq 67
+ permit udp 10.50.32.0 0.0.0.255 eq 68 host 10.60.10.10 eq 67
+ permit udp 10.50.32.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.50.32.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.50.32.0 0.0.0.255 host 10.60.20.10 eq 80
+ permit tcp 10.50.32.0 0.0.0.255 host 10.60.20.10 eq 443
+ permit tcp 10.50.32.0 0.0.0.255 host 10.60.20.20 eq 80
+ permit tcp 10.50.32.0 0.0.0.255 host 10.60.20.20 eq 443
+ deny ip any any
+exit
+ip access-list extended V522-IN
+ permit udp any eq 68 host 255.255.255.255 eq 67
+ permit udp 10.50.36.0 0.0.3.255 eq 68 host 10.60.10.10 eq 67
+ permit udp 10.50.36.0 0.0.3.255 host 10.60.10.20 eq 53
+ permit tcp 10.50.36.0 0.0.3.255 host 10.60.10.20 eq 53
+ permit tcp 10.50.36.0 0.0.3.255 host 10.60.20.10 eq 80
+ permit tcp 10.50.36.0 0.0.3.255 host 10.60.20.10 eq 443
+ deny ip any any
+exit
+ip access-list extended V523-IN
+ permit udp any eq 68 host 255.255.255.255 eq 67
+ permit udp 10.50.40.0 0.0.0.255 eq 68 host 10.60.10.10 eq 67
+ permit udp 10.50.40.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.50.40.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.50.40.0 0.0.0.255 host 10.60.20.30 eq 80
+ permit tcp 10.50.40.0 0.0.0.255 host 10.60.20.30 eq 443
+ deny ip any any
+exit
+ip access-list extended V524-IN
+ permit udp any eq 68 host 255.255.255.255 eq 67
+ permit udp 10.50.41.0 0.0.0.255 eq 68 host 10.60.10.10 eq 67
+ permit udp 10.50.41.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.50.41.0 0.0.0.255 host 10.60.10.20 eq 53
+ permit tcp 10.50.41.0 0.0.0.255 host 10.60.20.40 eq 80
+ permit tcp 10.50.41.0 0.0.0.255 host 10.60.20.40 eq 443
+ deny ip any any
+exit
+ip access-list extended V525-IN
+ permit udp any eq 68 host 255.255.255.255 eq 67
+ permit udp 10.50.44.0 0.0.3.255 eq 68 host 10.60.10.10 eq 67
+ permit udp 10.50.44.0 0.0.3.255 host 198.51.100.10 eq 53
+ permit tcp 10.50.44.0 0.0.3.255 host 198.51.100.10 eq 53
+ permit tcp 10.50.44.0 0.0.3.255 host 198.51.100.10 eq 80
+ permit tcp 10.50.44.0 0.0.3.255 host 198.51.100.10 eq 443
+ permit icmp 10.50.44.0 0.0.3.255 host 198.51.100.10 echo
+ deny ip any any
+exit
+ip access-list extended V526-IN
+ permit tcp 10.50.48.0 0.0.0.255 eq 80 host 10.60.20.40 established
+ deny ip any any
+exit
+!
+interface Vlan521
+ ip address 10.50.32.1 255.255.255.0
+ ip helper-address 10.60.10.10
+ ip access-group V521-IN in
+ no shutdown
+exit
+interface Vlan522
+ ip address 10.50.36.1 255.255.252.0
+ ip helper-address 10.60.10.10
+ ip access-group V522-IN in
+ no shutdown
+exit
+interface Vlan523
+ ip address 10.50.40.1 255.255.255.0
+ ip helper-address 10.60.10.10
+ ip access-group V523-IN in
+ no shutdown
+exit
+interface Vlan524
+ ip address 10.50.41.1 255.255.255.0
+ ip helper-address 10.60.10.10
+ ip access-group V524-IN in
+ no shutdown
+exit
+interface Vlan525
+ ip address 10.50.44.1 255.255.252.0
+ ip helper-address 10.60.10.10
+ ip access-group V525-IN in
+ no shutdown
+exit
+interface Vlan526
+ ip address 10.50.48.1 255.255.255.0
+ ip access-group V526-IN in
+ no shutdown
+exit
+interface Vlan527
+ ip address 10.50.49.1 255.255.255.0
+ no shutdown
+exit
+!
+! ----- Shared distribution routing and management -----
+interface GigabitEthernet1/1/1
+ no switchport
+ ip address 10.254.0.34 255.255.255.252
+ ip ospf cost 10
+ no shutdown
+exit
+interface GigabitEthernet1/1/2
+ no switchport
+ ip address 10.254.0.38 255.255.255.252
+ ip ospf cost 30
+ no shutdown
+exit
+interface Loopback0
+ ip address 10.254.255.15 255.255.255.255
+exit
+router ospf 10
+ router-id 10.254.255.15
+ passive-interface default
+ no passive-interface GigabitEthernet1/1/1
+ no passive-interface GigabitEthernet1/1/2
+ network 10.254.0.32 0.0.0.3 area 0
+ network 10.254.0.36 0.0.0.3 area 0
+ network 10.50.0.0 0.0.255.255 area 0
+ network 10.254.255.15 0.0.0.0 area 0
+exit
+!
+ip access-list standard IT-VTY
+ permit host 10.60.1.11
+ permit host 10.60.1.12
+exit
+ip domain-name northmere.test
+username lab-netadmin privilege 15 secret labnetadmin
+crypto key generate rsa
+ip ssh version 2
+line vty 0 15
+ login local
+ transport input ssh
+ access-class IT-VTY in
+exit
+end

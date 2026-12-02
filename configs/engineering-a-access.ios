@@ -1,0 +1,114 @@
+! ENG-A / Catalyst 2960-24TT. Foundry A. Management-only SVI.
+! Apply at the privileged EXEC prompt. Use this SSH password only in the private lab.
+! Verify interface names and the VTY range on your Packet Tracer version.
+! Pause at the Packet Tracer RSA modulus prompt and enter 2048 bits when supported.
+! Use 1024 bits only as a compatibility fallback for this educational lab.
+configure terminal
+hostname ENG-A
+vlan 101
+ name ENG-A-ACADEMIC
+exit
+vlan 102
+ name ENG-A-STUDENT
+exit
+vlan 103
+ name ENG-A-ADMIN
+exit
+vlan 104
+ name ENG-A-SECURITY
+exit
+vlan 105
+ name ENG-A-GUEST
+exit
+vlan 106
+ name ENG-A-CAMERAS
+exit
+vlan 107
+ name ENG-A-NET-MGMT
+exit
+vlan 999
+ name UNUSED-NATIVE
+exit
+!
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 101-107,999
+ no shutdown
+exit
+!
+interface FastEthernet0/1
+ switchport mode access
+ switchport access vlan 101
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/2
+ switchport mode access
+ switchport access vlan 102
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/3
+ switchport mode access
+ switchport access vlan 103
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/4
+ switchport mode access
+ switchport access vlan 104
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/5
+ switchport mode access
+ switchport access vlan 106
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/6
+ switchport mode access
+ switchport access vlan 101
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/7
+ switchport mode access
+ switchport access vlan 102
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/8
+ switchport mode access
+ switchport access vlan 105
+ spanning-tree portfast
+ no shutdown
+exit
+interface range FastEthernet0/9 - 24
+ shutdown
+exit
+interface GigabitEthernet0/2
+ shutdown
+exit
+!
+interface Vlan107
+ ip address 10.10.17.2 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 10.10.17.1
+!
+ip access-list standard IT-VTY
+ permit host 10.60.1.11
+ permit host 10.60.1.12
+exit
+ip domain-name northmere.test
+username lab-netadmin privilege 15 secret labnetadmin
+crypto key generate rsa
+ip ssh version 2
+line vty 0 15
+ login local
+ transport input ssh
+ access-class IT-VTY in
+exit
+end

@@ -1,0 +1,19 @@
+! H2 / Catalyst 3650-24PS. Console-managed Public Affairs fiber handoff.
+! Apply at the privileged EXEC prompt. Check the physical fiber port name.
+configure terminal
+hostname H2
+no ip routing
+vlan 901
+ name BUS-FIBER-HANDOFF
+exit
+interface GigabitEthernet1/0/1
+ switchport mode access
+ switchport access vlan 901
+ no shutdown
+exit
+interface GigabitEthernet1/1/1
+ switchport mode access
+ switchport access vlan 901
+ no shutdown
+exit
+end
