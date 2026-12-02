@@ -44,3 +44,7 @@ Northmere Public University is a fictional medium-to-large university. Its five 
 5. Run the [acceptance tests](docs/test-plan.md), including primary uplink failure in each faculty for the full build. Record any simulator substitutions and observed results. After verification, run `copy running-config startup-config` on the IOS devices and save the project locally as a `.pkt`.
 
 Packet Tracer tests are pending. [Rectorate gateway redundancy and RADIUS/802.1X](docs/test-plan.md#open-items) are tracked separately.
+
+## License
+
+[MIT License](LICENSE). Original campus laboratory configuration files and documentation only. Cisco IOS, Packet Tracer, trademarks and separately licensed material are excluded. See [license scope](LICENSE-SCOPE.md). All third-party terms remain applicable.
